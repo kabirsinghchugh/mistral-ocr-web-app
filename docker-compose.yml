@@ -1,0 +1,46 @@
+version: "3.8"
+
+services:
+  ocr-web:
+    build: .
+    container_name: ocr_web
+    environment:
+      # The Mistral API key must be provided for the service to work.
+      # You can set this in a .env file or directly in your compose override.
+      - MISTRAL_API_KEY=${MISTRAL_API_KEY}
+    restart: unless-stopped
+    labels:
+      # Enable Traefik for this service
+      - "traefik.enable=true"
+      # HTTP router definition: adjust the rule to match your domain/path
+      - "traefik.http.routers.ocr.rule=Host(`ocr.yourdomain.com`) || PathPrefix(`/ocr`)"
+      - "traefik.http.routers.ocr.entrypoints=websecure"
+      - "traefik.http.routers.ocr.tls=true"
+      # Set the service port for Traefik to forward to
+      - "traefik.http.services.ocr.loadbalancer.server.port=8000"
+    ports:
+      # If not using Traefik, uncomment to expose locally
+      # - "8000:8000"
+    volumes:
+      - ./data:/data
+
+  # Traefik service (example).  If you already run Traefik separately on your homelab,
+  # remove or replace this section.  It is included here for completeness.
+  traefik:
+    image: traefik:v2.10
+    command:
+      - "--providers.docker=true"
+      - "--entrypoints.web.address=:80"
+      - "--entrypoints.websecure.address=:443"
+      - "--api.dashboard=true"
+      - "--certificatesresolvers.selfsigned.acme.caServer=https://acme-staging-v02.api.letsencrypt.org/directory"
+      - "--certificatesresolvers.selfsigned.acme.email=you@example.com"
+      - "--certificatesresolvers.selfsigned.acme.storage=/letsencrypt/acme.json"
+      - "--certificatesresolvers.selfsigned.acme.httpchallenge.entrypoint=web"
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./letsencrypt:/letsencrypt
+    restart: unless-stopped

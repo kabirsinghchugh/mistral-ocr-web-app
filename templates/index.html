@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mistral OCR Service</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h1 { margin-bottom: 20px; }
+        form { display: flex; flex-direction: column; max-width: 600px; }
+        label { margin-top: 10px; }
+        input[type="file"] { margin-bottom: 10px; }
+        button { margin-top: 20px; padding: 10px; background-color: #007BFF; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Mistral OCR Service</h1>
+    <p>Select a PDF or image file and choose whether to return raw OCR markdown or structured JSON.</p>
+    <form action="/ocr" method="post" enctype="multipart/form-data">
+        <label for="file">Select file:</label>
+        <input type="file" id="file" name="file" accept=".pdf,image/*" required>
+        <label for="mode">Mode:</label>
+        <select id="mode" name="mode">
+            <option value="ocr">OCR (markdown)</option>
+            <option value="structured">Structured JSON</option>
+        </select>
+        <button type="submit">Process</button>
+    </form>
+</body>
+</html>
